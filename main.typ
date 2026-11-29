@@ -3,7 +3,7 @@
 #show: sbobina.with(
   title: "Logica per l'Intelligenza Artificiale",
   subtitle: "Corso della Prof.ssa Margherita Zorzi",
-  author: "Ettore Zeggiotti",
+  author: "Appunti di Ettore Zeggiotti",
   year: "Anno Accademico 2026/2027",
   university: "Università degli Studi di Verona",
   classi-complessita: false,
