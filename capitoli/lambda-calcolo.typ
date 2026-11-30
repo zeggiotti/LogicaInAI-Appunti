@@ -583,3 +583,210 @@ Descriviamo i vertici del cubo.
 - $lambda C$ (in alto a destra, sul retro) è il _calcolo delle costruzioni_, ovvero #pb[Cc], _Calculus of Constructions_, di Coquand e Huet, che contiene tutte e tre le dipendenze aggiuntive. È il sistema più espressivo del cubo, e una sua estensione, il _calcolo delle costruzioni induttive_, è alla base dell'assistente alla dimostrazione Coq
 
 Si noti che tutti i sistemi del $lambda$-cubo godono della normalizzazione forte, per cui nessuno di essi è Turing-Completo. Dunque, i sistemi più espressivi possono rappresentare un numero molto più grande di funzioni totali, ma non le computazioni che non terminano. Ad esempio, il sistema $F$ rappresenta tutte le funzioni la cui totalità è dimostrabile nell'aritmetica del secondo ordine. Questo è coerente con la _corrispondenza di Curry-Howard_, dimostrabile per ciascuno di questi sistemi logici, siccome ogni vertice del cubo corrisponde ad una logica consistente, e ogni dimostrazione corrisponde ad un programma che termina.
+
+
+#let conversione(sx, dx, dimensione: none) = align(center, block(above: 1.2em, below: 1.2em, {
+  if dimensione != none { set text(size: dimensione) }
+  grid(columns: 3, column-gutter: 2.5em, align: horizon,
+    prooftree(sx, min-premise-spacing: 1.2em, title-inset: 3pt, stroke: line-thickness),
+    $triangle.r$,
+    dx)
+}))
+
+== _Le Prove come Oggetti Matematici: un'Introduzione Storica_
+
+Per comprendere il motivo per cui sia necessario studiare, oltre al $lambda$-calcolo semplicemente tipato e la sua normalizzazione forte, anche la _normalizzazione delle prove_, è utile ripercorrere brevemente il modo in cui la nozione stessa di dimostrazione si è evoluta nel corso della storia, fino a diventare, nel XX secolo, un oggetto matematico a sé stante, e infine, attraverso la _corrispondenza di Curry-Howard_, un oggetto _computazionale_.
+
+_Da Aristotele ad Euclide._ Il primo studio sistematico della forma del ragionamento matematico valido lo si deve ad _Aristotele_, il quale con la teoria del _sillogismo_ osservò, per la prima volta, che la validità di un'inferenza dipende dalla sua _forma_, e non dal suo contenuto. Ad esempio, l'inferenza "ogni uomo è mortale, Socrate è un uomo, dunque Socrate è mortale" è valida per la stessa ragione per la quale lo è qualunque inferenza della forma "ogni $A$ è $B$, $c$ è un $A$, dunque $c$ è $B$". Qualche decennio più tardi, gli _Elementi_ di _Euclide_ fissarono il modello del _metodo assiomatico-deduttivo_, in cui, a partire da un piccolo numero di definizioni, postulati e nozioni comuni, ogni teorema viene ricavato mediante una catena di passaggi deduttivi a partire da enunciati già dimostrati. Per più di duemila anni, gli _Elementi_ furono considerati il paradigma del rigore matematico. Tuttavia, le dimostrazioni di Euclide, come quelle di tutta la matematica sviluppata fino al XIX secolo, erano scritte _a parole_, in linguaggio naturale, e facevano spesso affidamento sull'intuizione, in particolare su quella geometrica, per giustificare passaggi che non seguono dagli assiomi. Ad esempio, già nella prima proposizione degli _Elementi_ si assume, senza dimostrarlo, che due circonferenze opportunamente disposte si intersechino, un fatto che non segue direttamente dai postulati di Euclide. Una dimostrazione, in questo senso, era un argomento capace di convincere un lettore competente, ma non un oggetto matematico definito formalmente e precisamente.
+
+_La crisi dei fondamenti e l'impredicatività._ Nel corso del XIX secolo, questa situazione divenne insostenibile. Da un lato, la scoperta delle geometrie non euclidee mostrò che l'intuizione geometrica non è sempre una guida ciecamente affidabile, e il programma di _aritmetizzazione dell'analisi_ di Cauchy, Weierstrass e Dedekind cercò di fondare il calcolo infinitesimale su definizioni rigorose, senza fare appello all'intuizione. Dall'altro lato, _Frege_, con la sua _Begriffsschrift_ del 1879, introdusse il primo linguaggio formale in senso moderno, dotato di quantificatori, con l'obiettivo di ridurre l'intera aritmetica alla logica pura. Il progetto di Frege, però, si rivelò contraddittorio, come mostrato da _Russell_ nel 1902 con il celebre paradosso dell'insieme $R = {x | x in.not x}$, per il quale vale $R in R$ se e solo se $R in.not R$. Paradossi analoghi, come quello di _Burali-Forti_ sugli ordinali, emersero nella teoria degli insiemi di Cantor. _Poincaré_ e Russell individuarono la radice comune di questi paradossi nelle definizioni _impredicative_, ovvero in quelle definizioni che individuano un oggetto quantificando su una totalità di cui l'oggetto stesso fa parte. L'insieme $R$, ad esempio, viene definito facendo riferimento a _tutti_ gli insiemi, incluso $R$ stesso. Il problema è che definizioni impredicative sono presenti anche nella matematica ordinaria. Ad esempio, l'estremo superiore di un insieme di numeri reali è definito come il _minimo_ tra tutti i maggioranti, e quindi quantificando su un insieme di reali che contiene l'estremo superiore stesso. Le reazioni a questa crisi furono diverse: Russell e Whitehead svilupparono la _teoria dei tipi_ dei _Principia Mathematica_, nella quale una gerarchia di tipi impedisce le definizioni circolari, Zermelo propose un'assiomatizzazione della teoria degli insiemi, e Brouwer, come abbiamo visto nel capitolo sulla logica intuizionistica, rifiutò il principio del terzo escluso per le totalità infinite.
+
+_Il programma di Hilbert._ La risposta più ambiziosa fu quella di _Hilbert_ che, negli anni \'20 del secolo scorso, propose di _formalizzare_ l'intera matematica in sistemi formali, in cui le formule sono stringhe di simboli e le dimostrazioni sono sequenze finite di formule costruite secondo regole puramente sintattiche, e di dimostrare la _coerenza_ di tali sistemi, ovvero che in essi non è possibile derivare una contraddizione, utilizzando soltanto metodi costruttivisti, ovvero ragionamenti su oggetti finiti e concreti, la cui affidabilità non può essere messa in dubbio. Il punto cruciale di questo programma è che, una volta formalizzata, una dimostrazione diventa un _oggetto matematico_, ovvero un oggetto finito e combinatorio, che può essere studiato con gli stessi strumenti con cui si studiano i numeri o i grafi. Nasce, così, la _teoria della dimostrazione_ (_Beweistheorie_, o _Proof Theory_), o _metamatematica_, il cui oggetto di studio non sono più i teoremi, bensì le dimostrazioni stesse. Già nel 1900, tra le note preparatorie per la sua celebre lista di problemi, Hilbert aveva annotato un ventiquattresimo problema, poi escluso dalla lista, in cui chiedeva di trovare dei criteri per stabilire quale sia la dimostrazione _più semplice_ di un teorema. Come sappiamo, i Teoremi di Incompletezza di _Gödel_ del 1931 mostrarono che il programma di Hilbert, nella sua forma originale, non può essere portato a termine, poiché la coerenza di un sistema formale sufficientemente espressivo non può essere dimostrata all'interno del sistema stesso, e, a maggior ragione, con metodi costruttivisti.
+
+_Gentzen e l'eliminazione delle deviazioni._ Il programma di Hilbert, tuttavia, non fu abbandonato, ma ridimensionato. Nel 1935, _Gentzen_ introdusse due nuovi sistemi deduttivi, la _deduzione naturale_, pensata per rispecchiare il modo in cui i matematici ragionano effettivamente, e il _calcolo dei sequenti_. Il risultato principale del suo lavoro, il _Hauptsatz_, afferma che ogni dimostrazione nel calcolo dei sequenti può essere trasformata in una dimostrazione _senza tagli_, ovvero senza l'utilizzo di lemmi intermedi, e quindi priva di _deviazioni_. Il vantaggio di una dimostrazione priva di deviazioni è che essa gode della _proprietà della sottoformula_: ogni formula che vi compare è una sottoformula della conclusione o delle ipotesi. Una tale dimostrazione è, dunque, _analitica_, in quanto non utilizza alcun ingrediente che non sia già presente nell'enunciato da dimostrare. Da questo segue immediatamente, ad esempio, la coerenza del sistema, poiché una dimostrazione di $bot$ senza tagli e senza ipotesi potrebbe contenere soltanto la formula $bot$ stessa, e nessuna regola permette di derivarla in questo modo. Nel 1936, estendendo queste tecniche, Gentzen dimostrò la coerenza dell'aritmetica di Peano, utilizzando un principio di induzione transfinita fino all'ordinale $epsilon_0$, che va oltre i metodi costruttivisti, ma che è comunque considerato più elementare dell'aritmetica stessa. L'analogo risultato per la deduzione naturale, detto _teorema di normalizzazione_, fu dimostrato da Gentzen in un manoscritto rimasto inedito fino a pochi anni fa, e fu poi pubblicato e studiato sistematicamente da _Prawitz_ nel 1965. Alla domanda di Hilbert su quale sia la dimostrazione più semplice, la normalizzazione fornisce una prima risposta: una dimostrazione _normale_ è una dimostrazione che non contiene passaggi ridondanti.
+
+_Le prove come oggetti computazionali._ L'ultimo passo di questo percorso consiste nell'osservare che la normalizzazione è una _procedura meccanica_, ovvero un algoritmo che riceve in _input_ una dimostrazione, e restituisce in _output_ una dimostrazione dello stesso enunciato, priva di deviazioni. Una dimostrazione, dunque, non è soltanto un oggetto matematico che può essere studiato, ma anche un oggetto che può essere _calcolato_, ovvero trasformato passo dopo passo secondo regole precise, esattamente come un'espressione aritmetica viene semplificata fino a raggiungere un valore. Come abbiamo visto, l'interpretazione #pb[Bhk] suggerisce già che una prova di $phi -> psi$ sia una _funzione_ che trasforma prove di $phi$ in prove di $psi$. _Curry_, a partire dagli anni \'30, e _Howard_, nel 1969, resero precisa questa intuizione, osservando che le derivazioni in deduzione naturale sono esattamente i termini del $lambda$-calcolo semplicemente tipato, e che i passi di normalizzazione delle derivazioni sono esattamente i passi di $beta$-riduzione dei termini corrispondenti. In questa prospettiva, normalizzare una dimostrazione significa _eseguire_ un programma.
+
+== La Normalizzazione in Deduzione Naturale
+Riassumendo, la normalizzazione delle prove è ritenuta importante per diversi motivi:
+- dal punto di vista _concettuale_, essa elimina le ridondanze dalle dimostrazioni, fornendo una nozione precisa di dimostrazione _diretta_.
+- dal punto di vista _metamatematico_, le dimostrazioni normali godono della proprietà della sottoformula, da cui si ricavano risultati come la coerenza del sistema, la decidibilità della logica proposizionale intuizionistica, siccome la ricerca di una dimostrazione normale può essere limitata alle sottoformule della conclusione, e la _proprietà della disgiunzione_ della logica intuizionistica, per la quale, se $tack phi or psi$, allora $tack phi$ oppure $tack psi$. Inoltre, la normalizzazione è lo strumento principale mediante la quale la _teoria delle dimostrazioni_ analizza le prove e, ad esempio, determina il criterio di _semplicità_ tra prove richiesto da Hilbert.
+- dal punto di vista _computazionale_, attraverso la _corrispondenza di Curry-Howard_, la normalizzazione delle prove è l'esecuzione dei programmi corrispondenti e associati, per cui esiste una corrispondenza diretta tra la _teoria delle dimostrazioni_, e la _teoria della computabilità_ del $lambda$-calcolo semplicemente tipato.
+
+Introduciamo e studiamo un primo esempio di normalizzazione delle prove considerando la seguente derivazione della formula $A -> (B -> A)$.
+#albero(rule(name: $-> I^2$, $A -> (B -> A)$,
+  rule(name: $-> I^1$, $B -> A$,
+    rule(name: $and E$, $A$,
+      rule(name: $and I$, $A and B$, $[A]^2$, $[B]^1$)))))
+La derivazione è corretta, ma contiene un passaggio ridondante. Infatti, si introduce la congiunzione $A and B$, per poi eliminarla immediatamente, ottenendo la formula $A$ che era già disponibile come ipotesi. Una dimostrazione di questo tipo non è _semplice_, nel senso richiesto da Hilbert, poiché contiene una _deviazione_ inutile, e, quindi, può essere accorciata nella derivazione
+#albero(rule(name: $-> I^2$, $A -> (B -> A)$, rule(name: $-> I^1$, $B -> A$, $[A]^2$)))
+in cui l'ipotesi $B$ non viene più utilizzata, e la regola $-> I^1$ la scarica in modo vacuo. In generale, i passi ridondanti di una dimostrazione sono sempre costituiti da una regola di introduzione di un connettivo, immediatamente seguita da una regola di eliminazione dello stesso connettivo. Consideriamo un esempio leggermente più complesso:
+#albero(dimensione: 10pt, rule(name: $-> I^2$, $(sigma and phi) -> ((phi -> psi) -> sigma)$,
+  rule(name: $-> I^1$, $(phi -> psi) -> sigma$,
+    rule(name: $-> E$, $sigma$,
+      rule(name: $-> E$, $psi$, rule(name: $and E$, $phi$, $[sigma and phi]^2$), $[phi -> psi]^1$),
+      rule(name: $-> I$, $psi -> sigma$, rule(name: $and E$, $sigma$, $[sigma and phi]^2$))))))
+In questa derivazione, la formula $sigma$ compare due volte, la prima volta come premessa di una regola $-> I$, che introduce l'implicazione $psi -> sigma$ scaricando in modo vacuo l'ipotesi $psi$, e la seconda volta come conclusione della regola $-> E$, che elimina immediatamente la stessa implicazione $psi -> sigma$. La sequenza $-> I$, $-> E$ è un _passo di derivazione ridondante_. Infatti, si è dimostrato $sigma$, lo si è _codificato_ all'interno dell'implicazione $psi -> sigma$, dimostrando a tale scopo anche $psi$, per poi _decodificarlo_ immediatamente e ottenere di nuovo $sigma$. Eliminando questa deviazione ridondante, si ottiene, quindi, la derivazione
+#albero(rule(name: $-> I^2$, $(sigma and phi) -> ((phi -> psi) -> sigma)$,
+  rule(name: $-> I^1$, $(phi -> psi) -> sigma$, rule(name: $and E$, $sigma$, $[sigma and phi]^2$))))
+in cui l'intera sottoderivazione di $psi$ è stata eliminata, e, con essa, anche l'ipotesi $phi -> psi$, che viene ora scaricata in modo vacuo. Questo procedimento è anche noto come _eliminazione dei tagli_, o _cut-elimination_. L'obiettivo di questa sezione è dimostrare che ogni derivazione può essere trasformata, mediante una sequenza finita di passi di semplificazione
+$
+  Pi_0 -> Pi_1 -> Pi_2 -> dots -> Pi_k
+$
+in una derivazione $Pi_k$ priva di passaggi ridondanti, o _deviazioni_. Si noti che, a differenza della sezione precedente, in cui si è studiata la normalizzazione forte dei $lambda$-termini, qui l'oggetto della normalizzazione sono le _prove_ stesse.
+
+Si noti che la normalizzazione può essere studiata sia per la logica classica, sia per la logica intuizionistica. Nel seguito, ci concentreremo soltanto sulla logica proposizionale intuizionistica e, in particolare, sul frammento della deduzione naturale che contiene soltanto l'implicazione $->$, ossia sul frammento implicativo della logica minimale, che corrisponde, mediante la _corrispondenza di Curry-Howard_, al $lambda$-calcolo semplicemente tipato con il solo costruttore di tipo $->$. Nei nostri esempi utilizzeremo, tuttavia, anche la congiunzione, la cui conversione è altrettanto semplice e segue analogamente. I risultati della teoria della dimostrazione possono essere estesi, inoltre, ai sistemi completi delle logiche classiche ed intuizionistiche, aggiungendo le conversioni relative agli altri connettivi. Si noti, infatti, che, a partire da una dimostrazione di normalizzazione delle prove ristretta al frammento ${and, ->, bot, forall}$ della logica in considerazione, ogni altro connettivo è definibile a partire da questo frammento mediante la _Traduzione Negativa di Gödel_.
+
+Formalizziamo, innanzitutto, la nozione di passo di derivazione ridondante, che corrisponderà, per l'_isomorfismo di Curry-Howard_, ad un passo di computazione del $lambda$-calcolo semplicemente tipato.
+
+#definizione[
+  Le formule immediatamente al di sopra della linea di una regola di derivazione sono dette _premesse_ della regola, mentre la formula immediatamente al di sotto della linea è detta _conclusione_ della regola. In una regola di eliminazione, la premessa che contiene il connettivo eliminato è detta _premessa maggiore_, mentre le altre premesse sono dette _premesse minori_.
+]
+
+Ad esempio, nella regola $-> E$, che dalle premesse $psi$ e $psi -> phi$ conclude $phi$, la premessa maggiore è $psi -> phi$, che contiene il connettivo eliminato, mentre la premessa minore è $psi$. Nella regola $and E$, invece, l'unica premessa $phi and psi$ è la premessa maggiore.
+
+#definizione(title: [Taglio])[
+  Un'occorrenza di una formula $gamma$ in una derivazione è un _taglio_, o _cut_, se essa è, contemporaneamente, la conclusione di una regola di introduzione e la premessa maggiore di una regola di eliminazione. La formula $gamma$ è anche detta _formula di taglio_, o _cut formula_.
+]
+
+In altre parole, un taglio è una sequenza $I_c$, $E_c$ di una regola di introduzione e di una regola di eliminazione dello stesso connettivo $c$, e la formula di taglio è la formula che si trova nel mezzo, avente $c$ come connettivo principale. Per analogia con il $lambda$-calcolo semplicemente tipato, la configurazione formata dalle due regole è detta anche _redex_. Il nome deriva dal calcolo dei sequenti di Gentzen, in cui la _regola di taglio_
+#albero(rule(name: [_cut_], $A tack B$, $A tack C$, $C tack B$))
+permette di combinare una dimostrazione di $C$ a partire da $A$ con una dimostrazione di $B$ a partire da $C$, ottenendo una dimostrazione di $B$ a partire da $A$. In particolare, nel calcolo dei sequenti di Gentzen, la regola di taglio formalizza il _ragionamento per lemmi_. Infatti, invece di dimostrare $B$ direttamente, si dimostra prima un lemma intermedio $C$, e lo si utilizza poi per dimostrare $B$. In deduzione naturale, la situazione è del tutto analoga, siccome introdurre un connettivo ed eliminarlo immediatamente significa dimostrare un lemma, che costituisce la formula di taglio, per poi utilizzarlo subito dopo, mediante la regola di eliminazione dell'implicazione. Il ragionamento per lemmi è naturale ed estremamente utile, poiché permette di scrivere dimostrazioni più brevi e modulari. Tuttavia, la formula di taglio $C$ può essere completamente arbitraria, e non avere alcuna relazione con le formule $A$ e $B$. Per questo motivo, una dimostrazione con tagli non gode della proprietà della sottoformula, e, dunque, non è analitica, nel senso che la correttezza della prova che ammette tagli non è direttamente decidibile, mediante una procedura meccanica, a partire dalla sua sintassi. Le dimostrazioni dei teoremi di eliminazione dei tagli per il calcolo dei sequenti, e la normalizzazione in deduzione naturale, mostrano che i tagli possono sempre essere eliminati da una prova arbitraria, al prezzo di dimostrazioni, in generale, molto più lunghe, sebbene prive di passi di riduzione ridondanti.
+
+I tagli vengono eliminati mediante trasformazioni locali delle derivazioni, dette _conversioni_, che indichiamo con il simbolo $triangle.r$. La conversione relativa all'applicazione di regole di derivazione ridondanti dell'implicazione, ovvero regole $->I, ->E$ consecutive, è la seguente:
+#conversione(
+  rule(name: $-> E$, $phi$, deriv($cal(D)_1$, $psi$), rule(name: $-> I$, $psi -> phi$, deriv($[psi]$, $cal(D)_2$, $phi$))),
+  deriv($cal(D)_1$, $psi$, $cal(D)_2$, $phi$))
+dove la formula di taglio è la formula $psi -> phi$. Nella derivazione a sinistra, $cal(D)_2$ è una derivazione di $phi$ che utilizza l'ipotesi $psi$, la quale viene scaricata dalla regola $-> I$, e $cal(D)_1$ è una derivazione di $psi$. Nella derivazione a destra, la derivazione $cal(D)_1$ viene _innestata_, un procedimento anche detto _plugging_, nella derivazione $cal(D)_2$, al posto di ogni occorrenza dell'ipotesi scaricata $[psi]$. In altre parole, invece di utilizzare $psi$ come ipotesi per poi scaricarla, si utilizza direttamente la sua dimostrazione $cal(D)_1$, la quale non ammette ipotesi non scaricate. Si noti che le due derivazioni hanno la stessa conclusione $phi$, e che la conversione è una procedura puramente meccanica, ovvero eseguibile da un algoritmo. Se l'ipotesi $psi$ viene scaricata più volte in $cal(D)_2$, la derivazione $cal(D)_1$ viene copiata tante volte quante sono le occorrenze di $[psi]$, mentre, se $psi$ viene scaricata in modo vacuo, la derivazione $cal(D)_1$ viene cancellata. La conversione è, dunque, l'esatto analogo, sulle derivazioni, della $beta$-riduzione $(lambda x^psi. M) N scripts(->)_beta M[N slash x]$ del $lambda$-calcolo semplicemente tipato, in cui il $lambda$-termine $N$ corrisponde alla derivazione $cal(D)_1$, il $lambda$-termine $M$ corrisponde alla derivazione $cal(D)_2$, e la variabile $x$ corrisponde alla formula $psi$.
+
+Analogamente, per la congiunzione si hanno le due conversioni seguenti, per $i = 1, 2$:
+#conversione(
+  rule(name: $and E$, $phi_i$, rule(name: $and I$, $phi_1 and phi_2$, deriv($cal(D)_1$, $phi_1$), deriv($cal(D)_2$, $phi_2$))),
+  deriv($cal(D)_i$, $phi_i$))
+che corrispondono alle riduzioni $pi_i ⟨M_1, M_2⟩ scripts(->)_beta M_i$ del $lambda$-calcolo semplicemente tipato. In questo caso, la derivazione che non viene utilizzata è banalmente rimossa.
+
+#osservazione[
+  Se $cal(D)_1 triangle.r cal(D)_2$, allora le due derivazioni hanno la stessa conclusione, e le ipotesi aperte di $cal(D)_2$ sono un sottoinsieme delle ipotesi aperte di $cal(D)_1$, ovvero
+  $
+    "hp"(cal(D)_2) subset.eq "hp"(cal(D)_1)
+  $
+]
+
+Infatti, una conversione non introduce mai nuove ipotesi, poiché si limita a riorganizzare le derivazioni già presenti, ma può eliminarne alcune, quando una sottoderivazione viene cancellata. Ad esempio, nell'eliminazione della deviazione su $psi -> sigma$ vista in precedenza, l'ipotesi $phi -> psi$ scompare. La derivazione convertita è, quindi, una dimostrazione dello stesso enunciato, a partire da un insieme di ipotesi eventualmente più piccolo, e le due derivazioni sono, in questo senso, equivalenti.
+
+#esempio[
+  Si consideri la seguente derivazione di $alpha -> phi$, a partire dalle ipotesi $sigma$ e $sigma -> phi$:
+  #albero(dimensione: 10pt, rule(name: $-> E$, $alpha -> phi$,
+    rule(name: $and I$, $phi and sigma$, rule(name: $-> E$, $phi$, $sigma$, $sigma -> phi$), $sigma$),
+    rule(name: $-> I^1$, $(phi and sigma) -> (alpha -> phi)$,
+      rule(name: $-> I$, $alpha -> phi$, rule(name: $and E$, $phi$, $[phi and sigma]^1$)))))
+  La formula di taglio è $(phi and sigma) -> (alpha -> phi)$. Applicando la conversione relativa all'implicazione, la derivazione di $phi and sigma$ viene innestata al posto dell'ipotesi $[phi and sigma]^1$, ottenendo
+  #albero(rule(name: $-> I$, $alpha -> phi$,
+    rule(name: $and E$, $phi$, rule(name: $and I$, $phi and sigma$, rule(name: $-> E$, $phi$, $sigma$, $sigma -> phi$), $sigma$))))
+  Si noti che la conversione ha eliminato un taglio, ma ne ha _creato_ uno nuovo, ovvero la formula $phi and sigma$, che è ora conclusione di una regola $and I$ e premessa maggiore di una regola $and E$. Dunque, a causa di conversioni consecutive, il numero di formule di taglio non necessariamente decresce. Applicando la conversione relativa alla congiunzione, si ottiene, infine, la derivazione
+  #albero(rule(name: $-> I$, $alpha -> phi$, rule(name: $-> E$, $phi$, $sigma$, $sigma -> phi$)))
+  che non contiene alcun taglio. Il fatto che una conversione possa creare nuovi tagli è il motivo per cui la terminazione del procedimento non è ovvia. Si osservi, però, che il nuovo taglio $phi and sigma$ è una sottoformula del taglio eliminato $(phi and sigma) -> (alpha -> phi)$, e ha, dunque, dimensione minore. Questa osservazione sarà la chiave della dimostrazione del teorema di normalizzazione.
+]
+
+Le conversioni possono anche essere applicate non soltanto all'intera derivazione, ma ad una sua qualunque sottoderivazione. Se $cal(D)_1 triangle.r cal(D)_2$, e $cal(D)_1$ è una sottoderivazione di una derivazione $cal(D)$, indichiamo con $cal(D)^* = cal(D)[cal(D)_2 slash cal(D)_1]$ la derivazione ottenuta da $cal(D)$ rimpiazzando la sottoderivazione $cal(D)_1$ con $cal(D)_2$. Siccome $cal(D)_1$ e $cal(D)_2$ hanno la stessa conclusione, allora $cal(D)^*$ è ancora una derivazione corretta, con la stessa conclusione di $cal(D)$.
+
+#definizione(title: [Riduzione tra Derivazioni])[
+  Siano $cal(D)$ e $cal(D)^*$ due derivazioni.
+  - $cal(D)$ _si riduce in un passo_ a $cal(D)^*$, e si scrive $cal(D) -> cal(D)^*$, se $cal(D)^*$ si ottiene applicando una conversione ad una sottoderivazione di $cal(D)$.
+  - $cal(D)$ _si riduce_ a $cal(D)^*$, e si scrive $cal(D) ->> cal(D)^*$, se esistono delle derivazioni $cal(D)_1, dots, cal(D)_n$ tali che $cal(D) = cal(D)_1$, $cal(D)^* = cal(D)_n$, e $cal(D)_1 -> cal(D)_2 -> dots -> cal(D)_n$.
+]
+
+La relazione $->>$, che si indica anche con $scripts(->)^*$, è, dunque, la chiusura riflessiva e transitiva della relazione $->$, esattamente come la relazione $scripts(->>)_beta$ nel $lambda$-calcolo semplicemente tipato. È con questa definizione che la prova diventa, a tutti gli effetti, un oggetto matematico e computazionale, siccome l'insieme delle dimostrazioni è il dominio di una relazione matematica di riduzione. Inoltre, a ciascuna prova è possibile associare una computazione nel $lambda$-calcolo semplicemente tipato, per cui ogni prova è anche un oggetto matematico caratterizzato da un significato computazionale.
+
+#definizione(title: [Forma normale])[
+  Una derivazione $cal(D)$ è in _forma normale_, o _irriducibile_, se non esiste alcuna derivazione $cal(D)^*$ tale che $cal(D) -> cal(D)^*$. Equivalentemente, $cal(D)$ è in forma normale se $cal(D) ->> cal(D)^*$ implica $cal(D) = cal(D)^*$.
+]
+
+Quindi, una derivazione è in forma normale se e solo se non contiene alcun taglio, ovvero se la sequenza dei passi computazionali associati alle conversioni è terminata. 
+
+#teorema(title: [Normalizzazione Debole])[
+  Per ogni derivazione $cal(D)$, esiste una derivazione $cal(D)^*$ in forma normale tale che $cal(D) ->> cal(D)^*$.
+]
+
+Si noti che il teorema afferma soltanto l'_esistenza_ di una sequenza di riduzioni che termina in una forma normale, e non che _ogni_ sequenza di riduzioni termini. Per questo motivo, si parla di normalizzazione _debole_, in contrapposizione alla normalizzazione _forte_, dimostrata nella sezione precedente per il $lambda$-calcolo semplicemente tipato. Attraverso la _corrispondenza di Curry-Howard_, che sarà successivamente introdotta, la normalizzazione forte dei $lambda$-termini implica, in particolare, anche quella delle derivazioni nel frammento implicativo della logica minimale considerata. Tuttavia, la dimostrazione diretta della normalizzazione debole è molto più semplice, e fornisce, inoltre, una strategia esplicita per calcolare la forma normale. Prima di presentarla, introduciamo una misura della complessità dei tagli.
+
+#definizione(title: [Dimensione di una formula])[
+  La _dimensione_, o _taglia_, $d(phi)$ di una formula $phi$ è definita induttivamente come segue:
+  $
+    d(p) &= 1 & quad & "per" p "atomica, incluso" bot \
+    d(phi * psi) &= d(phi) + d(psi) + 1 & quad & "per" * in {->, and} \
+    d(not phi) &= d(phi) + 1
+  $
+]
+
+La dimensione di una formula corrisponde, dunque, al numero di simboli di connettivi e di atomi che la compongono, ed è l'analogo della taglia $|alpha|$ di un tipo, utilizzata nella dimostrazione della normalizzazione forte del $lambda$-calcolo semplicemente tipato. In particolare, ogni sottoformula propria di una formula ha dimensione strettamente minore della formula stessa.
+
+#definizione(title: [Taglio massimale])[
+  Una formula $phi$ è un _taglio massimale_ in una derivazione $cal(D)$ se:
+  + $phi$ è una formula di taglio in $cal(D)$
+  + $d(phi) = max{d(delta) | delta "è una formula di taglio in" cal(D)}$
+]
+
+Il massimo nella definizione è ciò che renderà possibile l'induzione, poiché, come abbiamo osservato, i tagli creati da una conversione hanno sempre dimensione strettamente minore del taglio eliminato.
+
+#dimostrazione(title: [Dimostrazione (Teorema di Normalizzazione Debole)])[
+  Innanzitutto, ad ogni derivazione $cal(D)$ associamo la coppia di numeri naturali $R(cal(D)) = (d, n)$, dove:
+  + $d = max{d(delta) | delta "è una formula di taglio in" cal(D)}$ è la dimensione massima dei tagli di $cal(D)$, con $d = 0$ se $cal(D)$ non contiene alcun taglio
+  + $n$ è il numero di occorrenze di tagli massimali in $cal(D)$, ovvero il numero di formule di taglio di dimensione $d$
+  Ordiniamo le coppie di numeri naturali $R(cal(D))$ secondo l'_ordinamento lessicografico_, per il quale $(d, n) < (d', n')$ se $d < d'$, oppure se $d = d'$ e $n < n'$. Questo ordine è un _buon ordine_, ovvero non esistono catene discendenti infinite $(d_0, n_0) > (d_1, n_1) > dots$. Infatti, lungo una tale catena la prima componente non può mai crescere, per cui, da un certo punto in poi, deve rimanere costante, ma allora, da quel punto in poi, la seconda componente dovrebbe decrescere strettamente all'infinito, il che è impossibile per i numeri naturali. Possiamo, quindi, procedere per induzione su $R(cal(D))$, rispetto all'ordinamento lessicografico.
+
+  _Caso base._ Se $R(cal(D)) = (0, 0)$, allora la derivazione $cal(D)$ non contiene alcun taglio, per cui è già in forma normale.
+
+  _Passo induttivo._ Sia $R(cal(D)) = (d, n)$, con $d > 0$. Scegliamo un taglio massimale $psi -> phi$ in modo che nessun altro taglio massimale compaia al di sopra di esso, ovvero né nella derivazione $cal(D)_1$ della premessa minore $psi$, né nella derivazione $cal(D)_2$ di $phi$, come nella conversione relativa all'implicazione. Un tale taglio esiste sempre, poiché è sufficiente scegliere, tra i tagli massimali, uno che si trovi il più in alto possibile nell'albero di derivazione. Applicando la conversione a questo taglio, otteniamo una derivazione $cal(D)^*$ tale che $cal(D) -> cal(D)^*$. Mostriamo che $R(cal(D)^*) = (d^*, n^*) < (d, n)$. Analizziamo i tagli di $cal(D)^*$:
+  - il taglio massimale $psi -> phi$ è stato eliminato.
+  - i tagli contenuti in $cal(D)_1$ possono essere duplicati, se $psi$ viene scaricata più volte in $cal(D)_2$, oppure cancellati, ma, per la scelta effettuata, essi hanno tutti dimensione minore di $d$.
+  - i tagli contenuti in $cal(D)_2$, e quelli nel resto della derivazione, rimangono invariati.
+  - possono essere creati dei nuovi tagli, ma soltanto in due posizioni. Infatti, se $cal(D)_1$ termina con una regola di introduzione, e un'occorrenza di $[psi]$ in $cal(D)_2$ era la premessa maggiore di una regola di eliminazione, si crea un taglio con formula di taglio $psi$, mentre, se $cal(D)_2$ termina con una regola di introduzione, e la conclusione $phi$ del _redex_ era la premessa maggiore di una regola di eliminazione, si crea un taglio con formula di taglio $phi$. In entrambi i casi, la formula di taglio è una sottoformula propria di $psi -> phi$, per cui ha dunque dimensione minore di $d$.
+  Dunque, nessun nuovo taglio di dimensione $d$ viene creato, e un taglio di dimensione $d$ viene eliminato. Se $n > 1$, allora $d^* = d$ e $n^* = n - 1$, mentre, se $n = 1$, il taglio eliminato era l'unico taglio massimale, per cui $d^* < d$. In entrambi i casi, vale che $(d^*, n^*) < (d, n)$. Per ipotesi induttiva, esiste allora una derivazione $cal(D)^circle.small$ in forma normale tale che $cal(D)^* ->> cal(D)^circle.small$. Siccome $cal(D) -> cal(D)^*$ e $cal(D)^* ->> cal(D)^circle.small$, vale che $cal(D) ->> cal(D)^circle.small$, ovvero la tesi è stata dimostrata.
+]
+
+Si noti che la scelta del taglio massimale da eliminare è essenziale. Infatti, se si eliminasse un taglio massimale $psi -> phi$ tale che $cal(D)_1$ contiene a sua volta un taglio massimale, e l'ipotesi $psi$ venisse scaricata più volte in $cal(D)_2$, la conversione copierebbe il taglio massimale di $cal(D)_1$ più volte, e il numero $n$ di tagli massimali potrebbe crescere. La dimostrazione fornisce, dunque, _una possibile strategia_ di normalizzazione, ovvero eliminare sempre un taglio di dimensione massima che non abbia altri tagli massimali al di sopra di sé, ed è per questo che il risultato ottenuto è un risultato di normalizzazione debole. Il caso della congiunzione è del tutto analogo, poiché la conversione relativa a $and$ cancella una delle due sottoderivazioni, senza duplicare nulla, e può creare un nuovo taglio soltanto sulla formula di taglio $phi_i$, la quale ha dimensione minore di $phi_1 and phi_2$.
+
+#esempio[
+  Consideriamo la seguente derivazione di $phi -> (psi -> phi)$:
+  #albero(rule(name: $-> I^3$, $phi -> (psi -> phi)$,
+    rule(name: $-> I^2$, $psi -> phi$,
+      rule(name: $-> E$, $phi$,
+        $[phi]^3$,
+        rule(name: $-> I^1$, $phi -> phi$,
+          rule(name: $and E$, $phi$, rule(name: $and I$, $phi and psi$, $[phi]^1$, $[psi]^2$)))))))
+  La derivazione contiene due tagli, ovvero $r_1$, con formula di taglio $phi and psi$, e $r_2$, con formula di taglio $phi -> phi$, entrambi di dimensione $3$, per cui $R(cal(D)) = (3, 2)$. Il taglio $r_1$ si trova al di sopra di $r_2$, per cui, seguendo la strategia della dimostrazione, eliminiamo prima $r_1$, mediante la conversione relativa alla congiunzione, che sostituisce la sottoderivazione di $phi$ con la sola ipotesi $[phi]^1$:
+  #albero(rule(name: $-> I^3$, $phi -> (psi -> phi)$,
+    rule(name: $-> I^2$, $psi -> phi$,
+      rule(name: $-> E$, $phi$, $[phi]^3$, rule(name: $-> I^1$, $phi -> phi$, $[phi]^1$)))))
+  Ora $R = (3, 1)$, e l'ipotesi $psi$ è scomparsa, per cui la regola $-> I^2$ scarica $psi$ in modo vacuo. Eliminiamo, infine, $r_2$, mediante la conversione relativa all'implicazione, in cui $cal(D)_1$ è l'ipotesi $[phi]^3$ e $cal(D)_2$ è l'ipotesi $[phi]^1$. Innestando $cal(D)_1$ al posto di $[phi]^1$, si ottiene la derivazione
+  #albero(rule(name: $-> I^3$, $phi -> (psi -> phi)$, rule(name: $-> I^2$, $psi -> phi$, $[phi]^3$)))
+  che è in forma normale, con $R = (0, 0)$.
+]
+
+#esercizio[
+  Si normalizzi la seguente derivazione, indicando ad ogni passo il taglio eliminato e il valore di $R(cal(D))$:
+  #albero(dimensione: 10pt, rule(name: $-> I^4$, $(psi -> phi) -> (psi -> (phi -> phi))$,
+    rule(name: $-> I^3$, $psi -> (phi -> phi)$,
+      rule(name: $-> I^1$, $phi -> phi$,
+        rule(name: $-> E$, $phi$,
+          $[psi]^3$,
+          rule(name: $-> I^2$, $psi -> phi$,
+            rule(name: $-> E$, $phi$,
+              rule(name: $and E$, $psi$, rule(name: $and I$, $phi and psi$, $[phi]^1$, $[psi]^2$)),
+              $[psi -> phi]^4$)))))))
+]
+
+_Soluzione_. La derivazione contiene due tagli massimali di dimensione $3$, ovvero $phi and psi$ e $psi -> phi$, per cui $R(cal(D)) = (3, 2)$. Il taglio $phi and psi$ si trova al di sopra dell'altro, per cui lo eliminiamo per primo, sostituendo la derivazione di $psi$ con la sola ipotesi $[psi]^2$:
+#albero(dimensione: 10pt, rule(name: $-> I^4$, $(psi -> phi) -> (psi -> (phi -> phi))$,
+  rule(name: $-> I^3$, $psi -> (phi -> phi)$,
+    rule(name: $-> I^1$, $phi -> phi$,
+      rule(name: $-> E$, $phi$,
+        $[psi]^3$,
+        rule(name: $-> I^2$, $psi -> phi$, rule(name: $-> E$, $phi$, $[psi]^2$, $[psi -> phi]^4$)))))))
+Ora $R = (3, 1)$, e l'ipotesi $phi$ è scomparsa, per cui la regola $-> I^1$ scarica $phi$ in modo vacuo. Eliminiamo, infine, il taglio $psi -> phi$, innestando l'ipotesi $[psi]^3$ al posto di $[psi]^2$:
+#albero(rule(name: $-> I^4$, $(psi -> phi) -> (psi -> (phi -> phi))$,
+  rule(name: $-> I^3$, $psi -> (phi -> phi)$,
+    rule(name: $-> I^1$, $phi -> phi$,
+      rule(name: $-> E$, $phi$, $[psi]^3$, $[psi -> phi]^4$)))))
+La derivazione ottenuta non contiene tagli, poiché la premessa maggiore dell'unica regola di eliminazione è un'ipotesi, per cui è in forma normale, con $R = (0, 0)$.
