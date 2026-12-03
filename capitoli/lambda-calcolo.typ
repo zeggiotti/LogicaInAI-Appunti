@@ -791,7 +791,7 @@ Ora $R = (3, 1)$, e l'ipotesi $phi$ è scomparsa, per cui la regola $-> I^1$ sca
       rule(name: $-> E$, $phi$, $[psi]^3$, $[psi -> phi]^4$)))))
 La derivazione ottenuta non contiene tagli, poiché la premessa maggiore dell'unica regola di eliminazione è un'ipotesi, per cui è in forma normale, con $R = (0, 0)$.
 
-== _La Proprietà della Sottoformula_
+== La Proprietà della Sottoformula
 
 Come è stato precedentemente anticipato, la normalizzazione delle derivazioni viene studiata per due motivi principali. Da un lato, essa permette di ottenere dimostrazioni prive di ridondanze. Dall'altro lato, e soprattutto, le dimostrazioni in forma normale godono della _proprietà della sottoformula_, ovvero non utilizzano alcuna formula che non sia già presente, come sottoformula, nella conclusione o nelle ipotesi. Questa proprietà è ciò che rende le prove normali oggetti matematici _ben strutturati_ e manipolabili, e sarà fondamentale per introdurre la _corrispondenza di Curry-Howard_. Prima di enunciarla, osserviamo che in una regola di eliminazione la conclusione è sempre una sottoformula della premessa maggiore, che nel seguito chiameremo anche _premessa principale_. Ad esempio, nella regola $-> E$, la conclusione $phi$ è una sottoformula della premessa principale $psi -> phi$. Al contrario, in una regola di introduzione, sono le premesse ad essere sottoformule della conclusione. Intuitivamente, quindi, in una derivazione le regole di eliminazione _smontano_ le formule, mentre le regole di introduzione le _costruiscono_. Un taglio è esattamente il punto in cui si costruisce una formula per poi smontarla immediatamente, per cui, in una derivazione normale, la premessa principale di un'eliminazione non è mai ottenuta mediante un'introduzione.
 
