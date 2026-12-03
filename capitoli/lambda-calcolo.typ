@@ -790,3 +790,171 @@ Ora $R = (3, 1)$, e l'ipotesi $phi$ è scomparsa, per cui la regola $-> I^1$ sca
     rule(name: $-> I^1$, $phi -> phi$,
       rule(name: $-> E$, $phi$, $[psi]^3$, $[psi -> phi]^4$)))))
 La derivazione ottenuta non contiene tagli, poiché la premessa maggiore dell'unica regola di eliminazione è un'ipotesi, per cui è in forma normale, con $R = (0, 0)$.
+
+== _La Proprietà della Sottoformula_
+
+Come è stato precedentemente anticipato, la normalizzazione delle derivazioni viene studiata per due motivi principali. Da un lato, essa permette di ottenere dimostrazioni prive di ridondanze. Dall'altro lato, e soprattutto, le dimostrazioni in forma normale godono della _proprietà della sottoformula_, ovvero non utilizzano alcuna formula che non sia già presente, come sottoformula, nella conclusione o nelle ipotesi. Questa proprietà è ciò che rende le prove normali oggetti matematici _ben strutturati_ e manipolabili, e sarà fondamentale per introdurre la _corrispondenza di Curry-Howard_. Prima di enunciarla, osserviamo che in una regola di eliminazione la conclusione è sempre una sottoformula della premessa maggiore, che nel seguito chiameremo anche _premessa principale_. Ad esempio, nella regola $-> E$, la conclusione $phi$ è una sottoformula della premessa principale $psi -> phi$. Al contrario, in una regola di introduzione, sono le premesse ad essere sottoformule della conclusione. Intuitivamente, quindi, in una derivazione le regole di eliminazione _smontano_ le formule, mentre le regole di introduzione le _costruiscono_. Un taglio è esattamente il punto in cui si costruisce una formula per poi smontarla immediatamente, per cui, in una derivazione normale, la premessa principale di un'eliminazione non è mai ottenuta mediante un'introduzione.
+
+#teorema(title: [Proprietà della sottoformula])[
+  Sia $cal(D)$ una derivazione in forma normale nel frammento implicativo della deduzione naturale in logica minimale, ovvero ${->}$. Allora:
+  + ogni formula in $cal(D)$ è una sottoformula della conclusione di $cal(D)$, oppure di un'ipotesi non scaricata di $cal(D)$
+  + se $cal(D)$ termina con una regola di eliminazione, allora $cal(D)$ possiede un ramo principale, ovvero una sequenza di formule $A_0, A_1, dots, A_n$ tale che:
+    - $A_0$ è un'ipotesi non scartata di $cal(D)$
+    - $A_n$ è la conclusione di $cal(D)$
+    - per ogni $i = 0, dots, n - 1$, la formula $A_i$ è la premessa principale di una regola di eliminazione, la cui conclusione è $A_(i+1)$
+    In particolare, $A_n$ è una sottoformula di $A_0$.
+]
+
+Il ramo principale è, dunque, il cammino che parte da un'ipotesi aperta $A_0$ e scende fino alla conclusione, passando soltanto attraverso premesse principali di regole di eliminazione. Siccome ogni eliminazione produce una sottoformula della propria premessa principale, ne segue che ogni formula $A_(i+1)$ è una sottoformula della formula $A_i$, e quindi, in particolare, la conclusione $A_n$ è una sottoformula dell'ipotesi $A_0$. In altre parole, il ramo principale è la traccia che _guida_ la dimostrazione, e dalla quale la conclusione viene estratta mediante una sequenza di eliminazioni. Ad esempio, nella derivazione normale
+#albero(rule(name: $-> E$, $C$, $B$, rule(name: $-> E$, $B -> C$, $A$, $A -> (B -> C)$)))
+il ramo principale è $A -> (B -> C), B -> C, C$, che parte dall'ipotesi $A -> (B -> C)$. Come vedremo, attraverso la _corrispondenza di Curry-Howard_, questa derivazione corrisponde al tipaggio del termine $x a b$, dove $x : A -> (B -> C)$, $a : A$ e $b : B$, e il ramo principale corrisponde alla variabile $x$ che si trova in _testa_ al termine. In generale, un $lambda$-termine semplicemente tipato in forma normale è sempre della forma $lambda x. M$, oppure della forma $x M_1 dots M_k$, con $M_1, dots, M_k$ in forma normale, e il secondo caso corrisponde esattamente alle derivazioni normali che terminano con un'eliminazione, il cui ramo principale parte dall'ipotesi corrispondente alla variabile di testa $x$.
+
+#dimostrazione[
+  Procediamo per induzione sulla struttura della derivazione $cal(D)$, dimostrando contemporaneamente i punti ($i$) e ($i i$).
+  + Se $cal(D)$ consiste di una sola ipotesi $A$, allora $A$ è sia la conclusione, sia un'ipotesi aperta, per cui il punto ($i$) è banale. Il punto ($i i$) non si applica, poiché $cal(D)$ non termina con un'eliminazione.
+  + Se $cal(D)$ termina con una regola di introduzione, ovvero
+    #albero(rule(name: $-> I$, $psi -> phi$, deriv($[psi]$, $cal(D)_1$, $phi$)))
+    allora $cal(D)_1$ è in forma normale, poiché è una sottoderivazione di una derivazione in forma normale. Per ipotesi induttiva, ogni formula di $cal(D)_1$ è una sottoformula di $phi$ oppure di un'ipotesi aperta di $cal(D)_1$. Le ipotesi aperte di $cal(D)_1$ sono le ipotesi aperte di $cal(D)$, più, eventualmente, l'ipotesi $psi$, che viene scaricata dalla regola $-> I$. Siccome sia $phi$ che $psi$ sono sottoformule della conclusione $psi -> phi$, il punto ($i$) vale per $cal(D)$. Il punto ($i i$), invece, non si applica.
+  + Se $cal(D)$ termina con una regola di eliminazione, ovvero
+    #albero(rule(name: $-> E$, $phi$, deriv($cal(D)_2$, $psi$), deriv($cal(D)_1$, $psi -> phi$)))
+    allora la derivazione $cal(D)_1$ della premessa principale $psi -> phi$ non può terminare con una regola di introduzione. Infatti, nel frammento implicativo l'unica regola di introduzione che può concludere $psi -> phi$ è la regola $-> I$, e in tal caso la formula $psi -> phi$ sarebbe, contemporaneamente, la conclusione di un'introduzione e la premessa principale di un'eliminazione, ovvero un taglio, il che è impossibile, poiché $cal(D)$ è in forma normale. Dunque, $cal(D)_1$ è un'ipotesi oppure termina con un'eliminazione e, per ipotesi induttiva, possiede un ramo principale $A_0, dots, A_(n-1)$, con $A_(n-1) = psi -> phi$ e $A_0$ ipotesi aperta di $cal(D)_1$. Siccome la regola $-> E$ non scarica alcuna ipotesi, $A_0$ è un'ipotesi aperta anche di $cal(D)$, e, aggiungendo la conclusione $A_n = phi$, si ottiene un ramo principale $A_0, dots, A_(n-1), A_n$ di $cal(D)$. Questo dimostra il punto ($i i$). Per il punto ($i$), si osservi che, per ipotesi induttiva, ogni formula di $cal(D)_1$ è una sottoformula di $psi -> phi$ o di un'ipotesi aperta di $cal(D)_1$, e ogni formula di $cal(D)_2$ è una sottoformula di $psi$ o di un'ipotesi aperta di $cal(D)_2$. Ma $psi$ e $phi$ sono sottoformule di $psi -> phi = A_(n-1)$, che è a sua volta una sottoformula dell'ipotesi aperta $A_0$ di $cal(D)$, e le ipotesi aperte di $cal(D)_1$ e $cal(D)_2$ sono ipotesi aperte di $cal(D)$. Dunque, ogni formula di $cal(D)$ è una sottoformula di un'ipotesi aperta di $cal(D)$, oppure della sua conclusione.
+]
+
+Si noti che la correttezza della dimostrazione dipende strettamente dall'assenza di eventuali tagli, che, altrimenti, violerebbero la proprietà della sottoformula. Inoltre, l'argomento funziona così semplicemente perché nel frammento considerato compare soltanto il connettivo $->$, per il quale la conclusione di un'eliminazione è sempre una sottoformula della premessa principale. Come vedremo, con la disgiunzione, questo non è più vero, poiché la conclusione $sigma$ della regola $or E$ non è, in generale, una sottoformula della premessa principale $alpha or beta$, e saranno necessarie delle conversioni aggiuntive.
+
+#lemma[
+  Se $p$ è una formula atomica, allora $tack.not p$, ovvero $p$ non è derivabile senza ipotesi.
+]
+
+#dimostrazione[
+  Supponiamo, per assurdo, che esista una derivazione di $p$ senza ipotesi aperte. Per il teorema di normalizzazione, possiamo supporre che tale derivazione $cal(D)$ sia in forma normale, siccome la normalizzazione non aggiunge ipotesi. La derivazione $cal(D)$ non può consistere di una sola ipotesi, poiché non ha ipotesi aperte, e non può terminare con una regola di introduzione, poiché $p$ è atomica, e non ha dunque alcun connettivo da introdurre. Quindi, $cal(D)$ termina con una regola di eliminazione e, per la proprietà della sottoformula, possiede un ramo principale che parte da un'ipotesi aperta $A_0$, di cui $p$ è una sottoformula. Questo è impossibile, poiché $cal(D)$ non ha ipotesi aperte.
+]
+
+#corollario[
+  Il sistema di deduzione naturale basato sull'implicazione $->$ è coerente, ovvero $tack.not bot$.
+]
+
+Infatti, nel frammento implicativo della logica minimale, la formula $bot$ non ha alcuna regola dedicata, e si comporta come una qualsiasi formula atomica, per cui il lemma precedente si applica anche a $bot$. Si noti che questa è una dimostrazione strettamente _sintattica_ della coerenza, ottenuta studiando soltanto la forma delle dimostrazioni, senza fare ricorso ad alcuna semantica, esattamente nello spirito del programma di Hilbert. Garantire la normalizzazione significa, dunque, ottenere la proprietà della sottoformula e, con essa, una prova sintattica della coerenza. Questo argomento si estende, inoltre, a sistemi più complessi, come la logica classica ed intuizionistica, le quali possono essere completamente immerse nella logica minimale mediante _Traduzione di Gödel_.
+
+Per le derivazioni valgono, inoltre, i seguenti risultati, che corrispondono, attraverso la _corrispondenza di Curry-Howard_, al Teorema di Church-Rosser e alla normalizzazione forte del $lambda$-calcolo semplicemente tipato.
+
+#teorema(title: [Confluenza])[
+  Se $cal(D) ->> cal(D)'$ e $cal(D) ->> cal(D)''$, allora esiste una derivazione $cal(D)^*$ tale che $cal(D)' ->> cal(D)^*$ e $cal(D)'' ->> cal(D)^*$.
+]
+
+#teorema(title: [Esistenza e unicità della forma normale])[
+  Per ogni derivazione $cal(D)$, esiste una derivazione $cal(D)'$ in forma normale tale che $cal(D) ->> cal(D)'$. Inoltre, se $cal(D) ->> cal(D)'$ e $cal(D) ->> cal(D)''$, con $cal(D)'$ e $cal(D)''$ in forma normale, allora $cal(D)' = cal(D)''$.
+]
+
+Si osservi che l'esistenza è garantita dal teorema di normalizzazione debole, e l'unicità segue, invece, dalla confluenza. Infatti, se $cal(D)'$ e $cal(D)''$ sono due forme normali di $cal(D)$, per la confluenza esiste $cal(D)^*$ tale che $cal(D)' ->> cal(D)^*$ e $cal(D)'' ->> cal(D)^*$, ma, siccome $cal(D)'$ e $cal(D)''$ sono in forma normale, queste riduzioni non possono compiere alcun passo, per cui $cal(D)' = cal(D)^* = cal(D)''$. La forma normale di una derivazione è, quindi, ben definita, e non dipende dall'ordine in cui vengono eliminati i tagli.
+
+Possiamo anche estendere la normalizzazione delle derivazioni al sistema proposizionale completo, dotato dei connettivi $and$, $or$, $->$ e $bot$, e con la regola _ex falso_ $bot E$, che da $bot$ permette di concludere una formula qualunque. Innanzitutto, si osserva che è possibile limitarsi soltanto alle applicazioni della regola $bot E$ con conclusione atomica, ovvero
+#albero(rule(name: $bot E$, $p$, $bot$))
+con $p$ formula atomica. Infatti, ogni applicazione della regola $bot E$ con conclusione composta può essere sostituita da applicazioni con conclusioni più semplici, seguite da regole di introduzione. Ad esempio, possiamo trasformare la derivazione a sinistra nella derivazione a destra:
+#conversione(
+  rule(name: $bot E$, $alpha -> sigma$, deriv($cal(D)$, $bot$)),
+  prooftree(rule(name: $-> I$, $alpha -> sigma$, rule(name: $bot E$, $sigma$, deriv($cal(D)$, $bot$))), stroke: line-thickness))
+dove la regola $-> I$ scarica l'ipotesi $alpha$ in modo vacuo. 
+
+_Le conversioni per $and$ e $or$._ Oltre alla conversione per l'implicazione, si hanno le seguenti conversioni per la congiunzione e per la disgiunzione, per $i = 1, 2$:
+#conversione(
+  rule(name: $and E$, $phi_i$, rule(name: $and I$, $phi_1 and phi_2$, deriv($cal(D)_1$, $phi_1$), deriv($cal(D)_2$, $phi_2$))),
+  deriv($cal(D)_i$, $phi_i$))
+#conversione(dimensione: 10pt,
+  rule(name: $or E$, $sigma$, rule(name: $or I$, $phi_1 or phi_2$, deriv($cal(D)$, $phi_i$)), deriv($[phi_1]$, $cal(D)_1$, $sigma$), deriv($[phi_2]$, $cal(D)_2$, $sigma$)),
+  deriv($cal(D)$, $phi_i$, $cal(D)_i$, $sigma$))
+Nella conversione relativa alla disgiunzione, si sa quale dei due disgiunti è stato dimostrato, ovvero $phi_i$, per cui è sufficiente scegliere il ramo corrispondente della regola $or E$, e innestare la derivazione $cal(D)$ di $phi_i$ al posto delle occorrenze dell'ipotesi scaricata $[phi_i]$ in $cal(D)_i$. Anche queste conversioni sono dei veri passi di computazione. Infatti, decorando le derivazioni con i $lambda$-termini, come vedremo nella prossima sezione, la conversione relativa alla congiunzione corrisponde alla riduzione $pi_i ⟨M, N⟩ scripts(->)_beta M$ oppure $pi_i ⟨M, N⟩ scripts(->)_beta N$, mentre quella relativa alla disgiunzione corrisponde all'esecuzione di un costrutto _case_, il quale, ricevuto un valore etichettato con $i$, esegue il ramo $i$-esimo del programma.
+
+_Il fallimento della proprietà della sottoformula._ Queste conversioni, tuttavia, non sono sufficienti. Si consideri, ad esempio, la seguente derivazione:
+#albero(rule(name: $and E$, $phi$,
+  rule(name: $or E$, $phi and phi$, $phi or phi$,
+    rule(name: $and I$, $phi and phi$, $[phi]^1$, $[phi]^1$),
+    rule(name: $and I$, $phi and phi$, $[phi]^2$, $[phi]^2$))))
+In questa derivazione, non esiste alcun taglio, poiché nessuna regola $and I$ è immediatamente seguita da una regola $and E$, dato che tra le due si trova la regola $or E$. Dunque, la derivazione è in forma normale rispetto alle conversioni introdotte finora. Tuttavia, la formula $phi and phi$ non è una sottoformula né della conclusione $phi$, né dell'ipotesi $phi or phi$, per cui la proprietà della sottoformula fallisce. Il problema risiede nel fatto che la regola $or E$ _nasconde_ un taglio. Infatti, la formula $phi and phi$ viene introdotta nei rami minori della regola $or E$, viene _trasportata_ fino alla sua conclusione, e viene eliminata subito dopo. Per eliminare questi tagli nascosti, è necessario _spingere_ la regola $and E$ verso l'alto, all'interno dei rami minori della regola $or E$:
+#albero(rule(name: $or E$, $phi$, $phi or phi$,
+  rule(name: $and E$, $phi$, rule(name: $and I$, $phi and phi$, $[phi]^1$, $[phi]^1$)),
+  rule(name: $and E$, $phi$, rule(name: $and I$, $phi and phi$, $[phi]^2$, $[phi]^2$))))
+Ora i tagli $phi and phi$ sono visibili, e possiamo applicare la conversione relativa alla congiunzione in entrambi i rami, ottenendo la derivazione normale
+#albero(rule(name: $or E$, $phi$, $phi or phi$, $[phi]^1$, $[phi]^2$))
+in cui la conclusione $phi$ della regola $or E$ è una sottoformula dell'ipotesi $phi or phi$. Il passo che ha spostato la regola $and E$ verso l'alto non corrisponde, però, ad un vero passo di computazione. I _redex_ veri e propri, ovvero le sequenze di un'introduzione e di un'eliminazione dello stesso connettivo, rimangono i veri passi computazionali, mentre questi spostamenti sono dei passi _burocratici_, privi di contenuto computazionale, che servono soltanto a riorganizzare la derivazione, per rendere visibili i tagli nascosti. Infatti, sul $lambda$-termine corrispondente a questa derivazione di esempio, lo spostamento consiste nel portare la proiezione $pi_1$ all'interno dei due rami di un costrutto _case_, senza calcolare alcun passo di $beta$-riduzione.
+
+_Le conversioni commutative._ In generale, indichiamo con $r$ una generica regola di eliminazione, la cui premessa principale è $sigma$, e la cui conclusione è $alpha$, mentre con $dots.v$ indichiamo le eventuali premesse minori. Le conversioni che spostano una regola di eliminazione $r$ verso l'alto sono dette _conversioni commutative_, o _permutative_, e sono le seguenti:
+#conversione(
+  rule(name: $r$, $alpha$, rule(name: $bot E$, $sigma$, $bot$), $dots.v$),
+  prooftree(rule(name: $bot E$, $alpha$, $bot$), stroke: line-thickness))
+#conversione(dimensione: 9pt,
+  rule(name: $r$, $gamma$, rule(name: $or E$, $sigma$, $alpha or beta$, deriv($[alpha]$, $dots.v$, $sigma$), deriv($[beta]$, $dots.v$, $sigma$)), $dots.v$),
+  prooftree(rule(name: $or E$, $gamma$, $alpha or beta$,
+    rule(name: $r$, $gamma$, deriv($[alpha]$, $dots.v$, $sigma$), $dots.v$),
+    rule(name: $r$, $gamma$, deriv($[beta]$, $dots.v$, $sigma$), $dots.v$)), stroke: line-thickness))
+La prima conversione afferma che, se la premessa principale $sigma$ di un'eliminazione è ottenuta mediante la regola $bot E$, allora è possibile concludere direttamente $alpha$ da $bot$, saltando l'eliminazione. Si noti che, se si restringe la regola $bot E$ alle conclusioni atomiche, come visto in precedenza, questa situazione non può mai presentarsi. La seconda conversione sposta l'eliminazione $r$ all'interno dei due rami minori della regola $or E$, duplicando le sue premesse minori. Una conversione analoga vale per la regola $exists E$ della logica dei predicati, che, come la regola $or E$, ha una premessa minore con la stessa formula della conclusione.
+
+_Segmenti._ Per descrivere precisamente i tagli nascosti, introduciamo la nozione di segmento, per la quale la regola $exists E$ si comporta esattamente come la regola $or E$. Un _segmento_ di lunghezza $m + 1$ in una derivazione è una sequenza $phi_0, phi_1, dots, phi_m$ di occorrenze della stessa formula $phi$ tale che:
++ $phi_0$ non è la conclusione di una regola $or E$
++ per ogni $i < m$, $phi_i$ è una premessa minore di una regola $or E$, la cui conclusione è $phi_(i+1)$
++ $phi_m$ non è una premessa minore di una regola $or E$
+Un segmento è, dunque, il percorso di una formula che viene _trasportata_ verso il basso, senza essere modificata, attraverso una sequenza di regole $or E$. Un segmento è _massimale_ se $phi_0$ è la conclusione di una regola di introduzione, oppure della regola $bot E$, e $phi_m$ è la premessa principale di una regola di eliminazione. I segmenti massimali sono la generalizzazione dei tagli. Infatti, un taglio è un segmento massimale di lunghezza $1$, mentre un segmento massimale di lunghezza maggiore è un taglio nascosto. Le conversioni commutative accorciano i segmenti massimali, finché non diventano tagli veri e propri, che possono essere eliminati con le conversioni usuali. Una derivazione è in forma normale se non contiene segmenti massimali, e, con questa definizione, la proprietà della sottoformula vale anche per il sistema proposizionale completo.
+
+#esempio[
+  Si consideri la seguente derivazione di $(A or B) or C$ a partire da $A or (B or C)$:
+  #albero(dimensione: 8.5pt, rule(name: $or E^1$, $(A or B) or C$,
+    $A or (B or C)$,
+    rule(name: $or I$, $(A or B) or C$, rule(name: $or I$, $A or B$, $[A]^1$)),
+    rule(name: $or E^2$, $(A or B) or C$,
+      $[B or C]^1$,
+      rule(name: $or I$, $(A or B) or C$, rule(name: $or I$, $A or B$, $[B]^2$)),
+      rule(name: $or I$, $(A or B) or C$, $[C]^2$))))
+  Consideriamo l'occorrenza di $(A or B) or C$ ottenuta, mediante $or I$, a partire dall'ipotesi $[B]^2$. Essa non è la conclusione di una regola $or E$, ed è una premessa minore della regola $or E^2$, la cui conclusione $(A or B) or C$ è, a sua volta, una premessa minore della regola $or E^1$, la cui conclusione è la conclusione della derivazione. Queste tre occorrenze formano, dunque, un segmento di lunghezza $3$. Il segmento non è massimale, poiché la sua ultima formula non è la premessa principale di alcuna eliminazione, e, infatti, la derivazione è in forma normale. I segmenti permettono di tenere traccia di ciò che accade ad una formula all'interno di una dimostrazione, e, nelle derivazioni normali, possono essere concatenati in percorsi più lunghi, detti _tracce_, che partono da un'ipotesi, ovvero da una foglia dell'albero di derivazione. Lungo una traccia, le formule vengono prima smontate dalle eliminazioni, e poi ricostruite dalle introduzioni, ed è proprio questa struttura a garantire la proprietà della sottoformula nel sistema completo.
+]
+
+#esercizio[
+  Si converta in forma normale la seguente derivazione, spiegando ogni passo della procedura:
+  #albero(dimensione: 10pt, rule(name: $-> E$, $sigma$,
+    rule(name: $exists E^2$, $psi -> sigma$, $exists y. phi_2(y)$,
+      rule(name: $exists E^1$, $psi -> sigma$, $exists x. phi_1(x)$,
+        rule(name: $-> I^3$, $psi -> sigma$, deriv($[psi]^3$, $cal(D)$, $sigma$)))),
+    $psi$))
+  dove le regole $exists E^1$ ed $exists E^2$ scaricano, rispettivamente, le ipotesi $phi_1(x)$ e $phi_2(y)$.
+]
+
+== La Corrispondenza di Curry-Howard
+
+Finalmente, siamo in grado di formalizzare la _corrispondenza di Curry-Howard_. L'idea è di associare, mediante una procedura induttiva, un _codice_, ovvero un programma, ad ogni derivazione. Data una derivazione $cal(D)$ con conclusione $phi$, vogliamo ottenere un termine $"code"(cal(D))$ di tipo $phi$, ovvero un giudizio
+$
+  "code"(cal(D)) : phi
+$
+Il codice viene costruito mediante un'opportuna _decorazione_ delle formule della derivazione. Infatti, ad ogni occorrenza di una formula $delta$ nell'albero di derivazione, si associa il codice della sottoderivazione che ha quell'occorrenza di $delta$ come conclusione, ovvero come radice. A tale scopo, assumiamo di avere un insieme numerabile $x_0, x_1, dots$ di _variabili_, e decoriamo ogni ipotesi $psi$ con esattamente una variabile $x$, scrivendo $x : psi$. Occorrenze diverse della stessa ipotesi $psi$ possono essere decorate con la stessa variabile $x$, e questo accade, in particolare, quando esse vengono scaricate insieme dalla stessa regola. Occorrenze di formule diverse, invece, devono essere decorate con variabili diverse.
+
+#definizione(title: [Derivazioni decorate])[
+  L'insieme delle _derivazioni decorate_ è il più piccolo insieme $Y$ tale che:
+  - per ogni variabile $x$ e formula $delta$, la derivazione formata dalla sola ipotesi $x : delta$ appartiene a $Y$
+  - se la derivazione decorata $cal(D)$ di conclusione $M : beta$, in cui l'ipotesi $delta$ è decorata con la variabile $x$, appartiene a $Y$, allora appartiene a $Y$ anche la derivazione
+    #albero(rule(name: $-> I$, $lambda x^delta. M : delta -> beta$, deriv($[x : delta]$, $cal(D)$, $M : beta$)))
+  - se le derivazioni decorate $cal(D)_1$ di conclusione $M : beta$ e $cal(D)_2$ di conclusione $N : beta -> delta$ appartengono a $Y$, allora appartiene a $Y$ anche la derivazione
+    #albero(rule(name: $-> E$, $N M : delta$, deriv($cal(D)_2$, $N : beta -> delta$), deriv($cal(D)_1$, $M : beta$)))
+]
+
+Le stringhe utilizzate per codificare le derivazioni sono, quindi, esattamente i _$lambda$-termini del $lambda$-calcolo semplicemente tipato_, in stile Church, e le formule sono i loro tipi. La decorazione è molto simile a quella dell'interpretazione #pb[Bhk]. Infatti, la regola $-> I$ codifica una prova di $delta -> beta$ come la funzione $lambda x^delta. M$, che trasforma una prova $x$ di $delta$ nella prova $M$ di $beta$, mentre la regola $-> E$ codifica l'utilizzo di una prova di un'implicazione come l'applicazione $N M$ della funzione $N$ all'argomento $M$. Si noti che il $lambda$-calcolo non è l'unico formalismo che permette di stabilire una corrispondenza di questo tipo. Ad esempio, Curry osservò originariamente la corrispondenza tra i tipi dei combinatori della logica combinatoria e gli assiomi del sistema di deduzione _alla Hilbert_. Tuttavia, il $lambda$-calcolo è il formalismo più diretto per questo scopo, poiché i suoi costrutti corrispondono esattamente alle regole della deduzione naturale.
+
+_Riduzioni._ Consideriamo, ora, un taglio in una derivazione decorata. La conversione relativa all'implicazione diventa
+#conversione(dimensione: 10pt,
+  rule(name: $-> E$, $(lambda x^delta. M) N : beta$, rule(name: $-> I$, $lambda x^delta. M : delta -> beta$, deriv($[x : delta]$, $cal(D)_1$, $M : beta$)), deriv($cal(D)_2$, $N : delta$)),
+  deriv($cal(D)_2$, $N : delta$, $cal(D)_1 [N slash x]$, $M[N slash x] : beta$))
+In altre parole, il codice di un taglio è un _redex_ $(lambda x^delta. M) N$, detto anche _redex etichettato_, poiché è decorato con il proprio tipo, e la conversione del taglio produce il termine $M[N slash x]$, che è esattamente il ridotto del _redex_ mediante un passo di $beta$-riduzione:
+$
+  (lambda x^delta. M) N : beta quad scripts(->)_beta quad M[N slash x] : beta
+$
+Infatti, innestare la derivazione $cal(D)_2$ di $delta$ al posto delle ipotesi $[x : delta]$ in $cal(D)_1$ significa sostituire il codice $N$ di $cal(D)_2$ al posto della variabile $x$ in $M$, e la derivazione ottenuta, che indichiamo con $cal(D)_1 [N slash x]$, è decorata dal termine $M[N slash x]$. Dunque, normalizzare una prova, eliminando un taglio, equivale ad eseguire un passo di calcolo del $lambda$-termine corrispondente, e, viceversa, ogni passo di $beta$-riduzione di un $lambda$-termine tipato corrisponde all'eliminazione di un taglio nella derivazione che esso codifica. Infine, una derivazione in forma normale corrisponde esattamente ad un $lambda$-termine in forma normale, che non può eseguire ulteriori passi di $beta$-riduzione.
+
+Ogni derivazione di tipo per un $lambda$-termine $M$ è, dunque, una derivazione in deduzione naturale, decorata con i codici delle sue sottoderivazioni, e il termine $M$ codifica, in modo compatto, l'intera derivazione. Se il termine $M$ non è in forma normale, la sequenza di passi di $beta$-riduzione necessaria a condurlo in forma normale, la quale identifica una computazione, corrisponde alla normalizzazione della derivazione di tipo del termine $M$, ovvero la normalizzazione di una derivazione in deduzione naturale. Possiamo, finalmente, riassumere la _corrispondenza di Curry-Howard_ nella seguente tabella.
+
+#pagebreak()
+#align(center, block(above: 1.2em, below: 1.2em, table(columns: 2, align: center + horizon, inset: 8pt, stroke: line-thickness,
+  [*Logica*], [*Programmazione e Computazione*],
+  [formule], [tipi],
+  [dimostrazioni (derivazioni)], [programmi ($lambda$-termini)],
+  [riduzioni (eliminazione dei tagli)], [computazioni ($beta$-riduzione)],
+  [dimostrazioni normali], [termini in forma normale],
+)))
+
+Questa corrispondenza è detta _isomorfismo di Curry-Howard_ poiché non è soltanto un'analogia, ma una vera biezione, a meno della scelta dei nomi delle variabili, tra le derivazioni del frammento implicativo della deduzione naturale e i $lambda$-termini semplicemente tipati, che rispetta, inoltre, la struttura dinamica di entrambi i sistemi. Infatti, un passo di normalizzazione nel sistema logico corrisponde esattamente ad un passo di $beta$-riduzione nel sistema di computazione, che, nel nostro caso, è il $lambda$-calcolo semplicemente tipato. In particolare, i teoremi dimostrati per il $lambda$-calcolo semplicemente tipato, come la normalizzazione forte e il Teorema di Church-Rosser, si traducono immediatamente nei corrispondenti teoremi sulle derivazioni, ovvero nella normalizzazione e nella confluenza delle prove nel sistema logico per cui è stata dimostrata la corrispondenza, e viceversa.
